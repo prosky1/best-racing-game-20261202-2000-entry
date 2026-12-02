@@ -1,5 +1,5 @@
 import { STEP, LAPS, RIVALS, ROAD_WIDTH, GRASS, ASPHALT, CAR_TYPES, RIVAL_ROSTER } from './config.js';
-import { createTrack, drawTrack, drawMinimap } from './ridge-track.js';
+import { createTrack, createEnvironmentCanvas } from './ridge-track.js';
 import { createCar, updateCar, drawCar } from './player-car.js';
 import { aiInput } from './rival-drivers.js';
 import { updateDraft } from './slipstream.js';
@@ -24,6 +24,7 @@ resize();
 window.addEventListener('resize', resize);
 
 const track = createTrack();
+const envCanvas = createEnvironmentCanvas(track, seed);
 const audio = createAudio();
 
 const game = {
@@ -299,14 +300,8 @@ function render() {
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
-  // background grass
-  ctx.fillStyle = GRASS;
-  ctx.fillRect(0, 0, w, h);
-  // sunset gradient top
-  const grad = ctx.createLinearGradient(0, 0, 0, h * 0.4);
-  grad.addColorStop(0, 'rgba(242,163,90,0.35)');
-  grad.addColorStop(1, 'rgba(242,163,90,0)');
-  ctx.fillStyle = grad;
+  // base grass fallback behind world canvas
+  ctx.fillStyle = '#2a5a3a';
   ctx.fillRect(0, 0, w, h);
 
   // camera transform
@@ -316,7 +311,8 @@ function render() {
   ctx.scale(scale, scale);
   ctx.translate(-game.cameraX, -game.cameraY);
 
-  drawTrack(ctx, track);
+  // blit pre-rendered static environment (world-sized)
+  ctx.drawImage(envCanvas, 0, 0);
 
   // particles
   for (const part of game.particles) {
@@ -334,6 +330,14 @@ function render() {
   for (const c of game.cars) drawCar(ctx, c);
   ctx.restore();
 
+  // subtle warm late-afternoon wash over the frame
+  const wash = ctx.createLinearGradient(0, 0, 0, h);
+  wash.addColorStop(0, 'rgba(242,163,90,0.09)');
+  wash.addColorStop(0.5, 'rgba(242,163,90,0)');
+  wash.addColorStop(1, 'rgba(40,20,10,0.12)');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, w, h);
+
   drawHUD(ctx, game, canvas);
 
   // title car button rects (screen coords) - compute here? drawHUD set _titleStartBtn; set car buttons
@@ -348,7 +352,7 @@ function render() {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   update(dt);
   render();

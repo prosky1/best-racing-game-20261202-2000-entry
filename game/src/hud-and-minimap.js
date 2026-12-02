@@ -1,5 +1,6 @@
 import { KM_H_FACTOR } from './config.js';
 import { drawMinimap } from './ridge-track.js';
+import { drawRacingCar } from './player-car.js';
 
 export function drawHUD(ctx, game, canvas) {
   const w = canvas.width;
@@ -139,10 +140,10 @@ function drawTitle(ctx, game, w, h) {
     ctx.lineWidth = selected ? 3 : 1;
     ctx.strokeRect(cx - 90, cy - 60, 180, 120);
     // silhouette
-    ctx.fillStyle = CAR_COLORS[type];
     ctx.save();
     ctx.translate(cx, cy);
-    drawSilhouette(ctx, type);
+    ctx.scale(1.7, 1.7);
+    drawRacingCar(ctx, type, CAR_COLORS[type]);
     ctx.restore();
     ctx.fillStyle = '#f2e2c9';
     ctx.font = 'bold 14px monospace';
@@ -168,28 +169,6 @@ const CAR_DESC = {
   bruiser: 'high top speed, loose grip',
   needle: 'fast accel, loses on scrapes',
 };
-
-function drawSilhouette(ctx, type) {
-  ctx.fillStyle = ctx.fillStyle || '#fff';
-  if (type === 'dart') {
-    ctx.beginPath();
-    ctx.moveTo(40, 0);
-    ctx.lineTo(-24, -18);
-    ctx.lineTo(-16, 0);
-    ctx.lineTo(-24, 18);
-    ctx.closePath();
-    ctx.fill();
-  } else if (type === 'bruiser') {
-    ctx.fillRect(-28, -22, 56, 44);
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(50, 0);
-    ctx.lineTo(-32, -12);
-    ctx.lineTo(-32, 12);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
 
 function drawResults(ctx, game, w, h) {
   ctx.fillStyle = 'rgba(10,20,18,0.88)';

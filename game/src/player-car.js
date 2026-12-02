@@ -132,13 +132,20 @@ export function drawRacingCar(ctx, type, color, scale = 1) {
   else if (type === 'bruiser') { noseX = 17 * s; tailX = -17 * s; halfW = 13 * s; }
   else { noseX = 23 * s; tailX = -23 * s; halfW = 6 * s; }
 
-  // --- shadow (long diagonal down-right) ---
+  // --- shadow (soft diffuse contact shadow, same shape) ---
   ctx.save();
   ctx.translate(6 * s, 8 * s);
   ctx.rotate(0.18);
-  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  const shRx = Math.abs(noseX - tailX) * 0.5 * 1.15;
+  const shRy = halfW * 1.05;
+  ctx.scale(1, shRy / shRx);
+  const shGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, shRx);
+  shGrad.addColorStop(0, 'rgba(0,0,0,0.30)');
+  shGrad.addColorStop(0.55, 'rgba(0,0,0,0.14)');
+  shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shGrad;
   ctx.beginPath();
-  ctx.ellipse(0, 0, Math.abs(noseX - tailX) * 0.5 * 1.05, halfW * 0.95, 0, 0, Math.PI * 2);
+  ctx.arc(0, 0, shRx, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 

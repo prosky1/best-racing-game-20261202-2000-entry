@@ -1,0 +1,6 @@
+out/
+out2/
+tools/
+node_modules/
+transcripts.tar.gz
+.freebuff/
